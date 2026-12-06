@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms and Furniture – Szókártyák</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Irányváltó gombok */
+        .controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .mode-btn {
+            background: #e5e7eb;
+            color: var(--text-main);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        .shuffle-btn {
+            background: #ffffff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .shuffle-btn:hover {
+            background: #eef2ff;
+        }
+
+        /* Haladásjelző */
+        .progress-container {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 16px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #d1d5db;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 3D Szókártya */
+        .card-scene {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+        }
+
+        .card-face.card-back {
+            transform: rotateY(180deg);
+            background: #eef2ff;
+            border-color: #c7d2fe;
+        }
+
+        .lang-badge {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: #f3f4f6;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .card-back .lang-badge {
+            background: #e0e7ff;
+            color: var(--primary);
+        }
+
+        .speak-btn {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            background: #f3f4f6;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .speak-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .word-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .card-back .word-text {
+            color: var(--primary);
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Navigációs gombok */
+        .nav-controls {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 16px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: var(--card-bg);
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            border: 1px solid #d1d5db;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #f9fafb;
+            border-color: var(--primary);
+        }
+
+        .nav-btn.primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .nav-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Tudom / Gyakorlom gombok */
+        .status-controls {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .btn-known {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .btn-known:hover {
+            background: #a7f3d0;
+        }
+
+        .btn-practice {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .btn-practice:hover {
+            background: #fde68a;
+        }
+
+        .filter-bar {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .filter-btn {
+            background: none;
+            border: 1px solid #d1d5db;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background: var(--text-main);
+            color: white;
+            border-color: var(--text-main);
+        }
+
+        @media (max-width: 480px) {
+            .word-text {
+                font-size: 1.6rem;
+            }
+            .card-scene {
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Rooms and Furniture</h1>
+        <p class="subtitle">Interaktív szókártyák – Kattints a kártyára a megfordításhoz!</p>
+    </header>
+
+    <div class="controls-top">
+        <button id="btn-en-hu" class="mode-btn active" onclick="setDirection('en-hu')">Angol → Magyar</button>
+        <button id="btn-hu-en" class="mode-btn" onclick="setDirection('hu-en')">Magyar → Angol</button>
+        <button class="shuffle-btn" onclick="shuffleCards()">🔀 Keverés</button>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-info">
+            <span id="card-counter">1 / 38</span>
+            <span id="known-counter">Tudom: 0</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+    </div>
+
+    <div class="card-scene" onclick="flipCard()">
+        <div id="flashcard" class="card">
+            <div class="card-face card-front">
+                <span id="front-lang" class="lang-badge">Angol</span>
+                <button id="front-speak" class="speak-btn" onclick="speakCurrent(event)" title="Kiejtés meghallgatása">🔊</button>
+                <div id="front-text" class="word-text">house</div>
+                <span class="hint-text">Kattints a fordításhoz (vagy Space)</span>
+            </div>
+            <div class="card-face card-back">
+                <span id="back-lang" class="lang-badge">Magyar</span>
+                <button id="back-speak" class="speak-btn" onclick="speakCurrent(event)" title="Kiejtés meghallgatása">🔊</button>
+                <div id="back-text" class="word-text">ház</div>
+                <span class="hint-text">Kattints a visszafordításhoz</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevCard()">← Előző</button>
+        <button class="nav-btn primary" onclick="flipCard()">Megfordít</button>
+        <button class="nav-btn" onclick="nextCard()">Következő →</button>
+    </div>
+
+    <div class="status-controls">
+        <button class="status-btn btn-practice" onclick="markCard(false)">Még gyakorlom</button>
+        <button class="status-btn btn-known" onclick="markCard(true)">✓ Már tudom</button>
+    </div>
+
+    <div class="filter-bar">
+        <span>Mutasd:</span>
+        <button id="filter-all" class="filter-btn active" onclick="setFilter('all')">Összes (38)</button>
+        <button id="filter-unknown" class="filter-btn" onclick="setFilter('unknown')">Csak a gyakorlandók</button>
+        <button class="filter-btn" onclick="resetProgress()" title="Nullázás">↺ Reset</button>
+    </div>
+
+    <script>
+        const rawVocabulary = [
+            { en: "house", hu: "ház" },
+            { en: "flat / apartment", hu: "lakás" },
+            { en: "bedroom", hu: "hálószoba" },
+            { en: "bathroom", hu: "fürdőszoba" },
+            { en: "kitchen", hu: "konyha" },
+            { en: "living room / sitting room", hu: "nappali" },
+            { en: "dining room", hu: "étkező" },
+            { en: "hall", hu: "előszoba" },
+            { en: "hallway / corridor", hu: "folyosó" },
+            { en: "office room / study", hu: "irodaszoba / dolgozószoba" },
+            { en: "kid's room", hu: "gyerekszoba" },
+            { en: "attic", hu: "padlás" },
+            { en: "basement", hu: "pince, alagsor" },
+            { en: "sofa", hu: "kanapé" },
+            { en: "armchair", hu: "fotel" },
+            { en: "coffee table", hu: "dohányzóasztal" },
+            { en: "fireplace", hu: "kandalló" },
+            { en: "curtain", hu: "függöny" },
+            { en: "rug / carpet", hu: "szőnyeg" },
+            { en: "bookcase", hu: "könyvespolc" },
+            { en: "shelf (pl. shelves)", hu: "polc" },
+            { en: "bed", hu: "ágy" },
+            { en: "nightstand / bedside table", hu: "éjjeliszekrény" },
+            { en: "desk", hu: "íróasztal" },
+            { en: "wardrobe", hu: "ruhásszekrény" },
+            { en: "drawer", hu: "fiók" },
+            { en: "cupboard", hu: "konyhaszekrény" },
+            { en: "fridge", hu: "hűtő" },
+            { en: "freezer", hu: "fagyasztó" },
+            { en: "sink", hu: "mosogató" },
+            { en: "dishwasher", hu: "mosogatógép" },
+            { en: "cooker / stove", hu: "tűzhely / főzőlap" },
+            { en: "oven", hu: "sütő" },
+            { en: "table", hu: "asztal" },
+            { en: "chair", hu: "szék" },
+            { en: "bathtub", hu: "kád" },
+            { en: "shower", hu: "zuhany" },
+            { en: "washing machine", hu: "mosógép" },
+            { en: "mirror", hu: "tükör" },
+            { en: "washbasin", hu: "mosdókagyló" }
+        ];
+
+        const STORAGE_KEY = 'rooms_furniture_known_v1';
+        let knownSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+        let deck = rawVocabulary.map((item, idx) => ({ ...item, id: idx }));
+        let currentIndex = 0;
+        let direction = 'en-hu'; // 'en-hu' vagy 'hu-en'
+        let filterMode = 'all';  // 'all' vagy 'unknown'
+        let isFlipped = false;
+
+        function getActiveDeck() {
+            if (filterMode === 'unknown') {
+                const filtered = deck.filter(item => !knownSet.has(item.id));
+                return filtered.length > 0 ? filtered : deck;
+            }
+            return deck;
+        }
+
+        function updateUI() {
+            const activeDeck = getActiveDeck();
+            if (currentIndex >= activeDeck.length) {
+                currentIndex = 0;
+            }
+
+            const currentCard = activeDeck[currentIndex];
+            const cardEl = document.getElementById('flashcard');
+            
+            isFlipped = false;
+            cardEl.classList.remove('is-flipped');
+
+            const frontLangEl = document.getElementById('front-lang');
+            const backLangEl = document.getElementById('back-lang');
+            const frontTextEl = document.getElementById('front-text');
+            const backTextEl = document.getElementById('back-text');
+            const frontSpeak = document.getElementById('front-speak');
+            const backSpeak = document.getElementById('back-speak');
+
+            if (direction === 'en-hu') {
+                frontLangEl.textContent = 'Angol';
+                backLangEl.textContent = 'Magyar';
+                frontTextEl.textContent = currentCard.en;
+                backTextEl.textContent = currentCard.hu;
+                frontSpeak.style.display = 'flex';
+                backSpeak.style.display = 'none';
+            } else {
+                frontLangEl.textContent = 'Magyar';
+                backLangEl.textContent = 'Angol';
+                frontTextEl.textContent = currentCard.hu;
+                backTextEl.textContent = currentCard.en;
+                frontSpeak.style.display = 'none';
+                backSpeak.style.display = 'flex';
+            }
+
+            // Számláló és haladásjelző
+            document.getElementById('card-counter').textContent = `${currentIndex + 1} / ${activeDeck.length}`;
+            document.getElementById('known-counter').textContent = `Tudom: ${knownSet.size} / ${rawVocabulary.length}`;
+            
+            const progressPercent = ((currentIndex + 1) / activeDeck.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
+            // Gombok frissítése
+            document.getElementById('filter-all').textContent = `Összes (${rawVocabulary.length})`;
+            const unknownCount = rawVocabulary.length - knownSet.size;
+            document.getElementById('filter-unknown').textContent = `Gyakorlandók (${unknownCount})`;
+        }
+
+        function flipCard() {
+            const cardEl = document.getElementById('flashcard');
+            isFlipped = !isFlipped;
+            cardEl.classList.toggle('is-flipped', isFlipped);
+        }
+
+        function nextCard() {
+            const activeDeck = getActiveDeck();
+            currentIndex = (currentIndex + 1) % activeDeck.length;
+            updateUI();
+        }
+
+        function prevCard() {
+            const activeDeck = getActiveDeck();
+            currentIndex = (currentIndex - 1 + activeDeck.length) % activeDeck.length;
+            updateUI();
+        }
+
+        function setDirection(newDir) {
+            direction = newDir;
+            document.getElementById('btn-en-hu').classList.toggle('active', direction === 'en-hu');
+            document.getElementById('btn-hu-en').classList.toggle('active', direction === 'hu-en');
+            updateUI();
+        }
+
+        function shuffleCards() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            currentIndex = 0;
+            updateUI();
+        }
+
+        function markCard(isKnown) {
+            const activeDeck = getActiveDeck();
+            const currentCard = activeDeck[currentIndex];
+
+            if (isKnown) {
+                knownSet.add(currentCard.id);
+            } else {
+                knownSet.delete(currentCard.id);
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...knownSet]));
+
+            if (filterMode === 'unknown' && knownSet.size === rawVocabulary.length) {
+                alert('Gratulálok! Minden szót megtanultál!');
+                setFilter('all');
+                return;
+            }
+
+            if (filterMode === 'unknown' && isKnown) {
+                updateUI();
+            } else {
+                nextCard();
+            }
+        }
+
+        function setFilter(mode) {
+            if (mode === 'unknown' && knownSet.size === rawVocabulary.length) {
+                alert('Már minden szót tudsz! Nyomj a Reset gombra, ha újrakezdenéd.');
+                return;
+            }
+            filterMode = mode;
+            document.getElementById('filter-all').classList.toggle('active', mode === 'all');
+            document.getElementById('filter-unknown').classList.toggle('active', mode === 'unknown');
+            currentIndex = 0;
+            updateUI();
+        }
+
+        function resetProgress() {
+            knownSet.clear();
+            localStorage.removeItem(STORAGE_KEY);
+            setFilter('all');
+        }
+
+        function speakCurrent(event) {
+            event.stopPropagation();
+            const activeDeck = getActiveDeck();
+            const currentCard = activeDeck[currentIndex];
+            // A zárójeles többes számot és a perjelet tisztítjuk a szép kiejtéshez
+            const cleanText = currentCard.en.replace(/\(.*?\)/g, '').replace(/\//g, ', ');
+            
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'en-GB';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Billentyűzet támogatás
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Indítás
+        updateUI();
+    </script>
+</body>
+</html>
